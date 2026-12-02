@@ -120,7 +120,7 @@ Se algo não estiver claro, você pode perguntar, ou decidir e explicar a decis�
 
 ### Onde usei IA
 - A maior parte do código foi escrita por IA, a partir do meu planejamento e com o meu aval em cada etapa. Eu defini a ordem das entregas, as decisões de arquitetura (persistência em JSON visando portabilidade, Tailwind, versionamento por etapas com commits em português) e revisei cada mudança antes de commitar.
-- Usei a IA também para entender as regras de negócio (custo de disponibilidade, onde estava o bug do cálculo) e para analisar o incidente de produção. A análise em `RESPOSTAS.md` parte do que eu percebi no log.
+- Usei a IA também para entender as regras de negócio (custo de disponibilidade, onde estava o bug do cálculo), analisar o incidente de produção (a análise em `RESPOSTAS.md` parte do que eu percebi no log) e realizar os testes e diagnósticos de compatibilidade das bibliotecas entre versões do Node (como a troca do `better-sqlite3` por JSON e do `jsdom` por `happy-dom`).
 - Antes de entregar, revisei o código arquivo por arquivo para conseguir explicar e alterar cada parte.
 - Criei o arquivo `CONTEXTO.md` na raiz do workspace para manter um ambiente de desenvolvimento com IA mais ágil e consistente, servindo como base de conhecimento compartilhado entre agentes sobre a arquitetura, fluxos e convenções do projeto.
 
