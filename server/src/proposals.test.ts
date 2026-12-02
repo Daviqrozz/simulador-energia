@@ -6,22 +6,17 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createApp } from './app';
 
 const tempDirs: string[] = [];
-const openStores: Array<{ close: () => void }> = [];
 
 function createTestApp() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sunne-proposals-'));
   tempDirs.push(dir);
-  const dbPath = path.join(dir, 'proposals.db');
+  const dataDir = path.join(dir, 'data');
   const uploadsDir = path.join(dir, 'uploads');
-  const app = createApp({ dbPath, uploadsDir });
-  openStores.push(app.locals.proposalsStore as { close: () => void });
-  return { app, dbPath, uploadsDir };
+  const app = createApp({ dataDir, uploadsDir });
+  return { app, dataDir, uploadsDir };
 }
 
 afterEach(() => {
-  while (openStores.length > 0) {
-    openStores.pop()!.close();
-  }
   while (tempDirs.length > 0) {
     const dir = tempDirs.pop()!;
     fs.rmSync(dir, { recursive: true, force: true });
@@ -76,8 +71,8 @@ describe('API de propostas', () => {
     expect(Buffer.compare(download.body, pdfBuffer)).toBe(0);
   });
 
-  it('GET /proposals lista da mais recente para a mais antiga e persiste em SQLite', async () => {
-    const { app, dbPath, uploadsDir } = createTestApp();
+  it('GET /proposals lista da mais recente para a mais antiga e persiste em JSON', async () => {
+    const { app, dataDir, uploadsDir } = createTestApp();
 
     const first = await request(app)
       .post('/proposals')
@@ -100,9 +95,8 @@ describe('API de propostas', () => {
     expect(first.status).toBe(201);
     expect(second.status).toBe(201);
 
-    // Nova instância do app apontando para o mesmo SQLite comprova persistência
-    const freshApp = createApp({ dbPath, uploadsDir });
-    openStores.push(freshApp.locals.proposalsStore as { close: () => void });
+    // Nova instância do app apontando para a mesma pasta comprova persistência em disco
+    const freshApp = createApp({ dataDir, uploadsDir });
     const list = await request(freshApp).get('/proposals');
 
     expect(list.status).toBe(200);

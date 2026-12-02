@@ -6,7 +6,7 @@ import { createSimulationsRouter } from './routes/simulations';
 import { ProposalsStore } from './storage/proposalsStore';
 
 export interface AppOptions {
-  dbPath?: string;
+  dataDir?: string;
   uploadsDir?: string;
 }
 
@@ -15,10 +15,9 @@ export function createApp(options: AppOptions = {}) {
   app.use(cors());
   app.use(express.json());
 
-  const dbPath = options.dbPath ?? path.resolve(process.cwd(), 'data', 'proposals.db');
+  const dataDir = options.dataDir ?? path.resolve(process.cwd(), 'data');
   const uploadsDir = options.uploadsDir ?? path.resolve(process.cwd(), 'uploads');
-  const proposalsStore = new ProposalsStore(dbPath, uploadsDir);
-  app.locals.proposalsStore = proposalsStore;
+  const proposalsStore = new ProposalsStore(dataDir, uploadsDir);
 
   app.get('/health', (_req, res) => {
     res.json({ ok: true });
