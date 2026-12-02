@@ -8,7 +8,7 @@ Guia rápido da arquitetura, estrutura de pastas e fluxo de dados do projeto.
 
 O projeto usa **npm workspaces** com dois pacotes principais:
 
-- `server/` — API REST em **Node.js + Express + TypeScript + SQLite (`better-sqlite3`) + Multer** (porta `3333`).
+- `server/` — API REST em **Node.js + Express + TypeScript + Multer** (porta `3333`).
 - `web/` — Interface em **React 18 + Vite + TypeScript + Tailwind CSS v3** (porta `5173`, com proxy `/api` → `http://localhost:3333`).
 
 ### Comandos principais (na raiz)
@@ -37,7 +37,7 @@ npm run build        # Gera build de produção do frontend em web/dist
 - `validators.ts` — Validação estrita de simulação (rejeita strings/NaN), CPF/CNPJ (dígitos verificadores), telefone, e-mail e arquivo (JPG/PNG/PDF até 10 MB + *magic bytes*).
 - `routes/simulations.ts` — `POST /simulations` e `GET /simulations` (armazenamento em memória, mais recente primeiro).
 - `routes/proposals.ts` — `POST /proposals` (multipart via Multer), `GET /proposals` e `GET /proposals/:id/file` (download com nome original).
-- `storage/proposalsStore.ts` — Persistência das propostas em **SQLite** (`server/data/proposals.db`) e arquivos em `server/uploads/`.
+- `storage/proposalsStore.ts` — Persistência das propostas em **JSON** (`server/data/proposals.json`) e arquivos em `server/uploads/`.
 - `*.test.ts` — Testes unitários (`calculo.test.ts`, `validators.test.ts`) e de integração (`simulations.test.ts`, `proposals.test.ts` com `supertest`).
 
 ### Frontend (`web/src/`)
@@ -58,5 +58,5 @@ npm run build        # Gera build de produção do frontend em web/dist
 ## Fluxo principal da aplicação
 
 1. **Simulação:** usuário preenche consumo, tarifa, tipo de ligação e desconto → frontend converte vírgula em número e envia `POST /api/simulations` → backend valida, calcula com `calcularSimulacao`, guarda em memória e devolve `201`.
-2. **Proposta:** a partir do resultado, usuário clica em **Gerar proposta**, preenche contato + CPF/CNPJ + arquivo → frontend envia `FormData` para `POST /api/proposals` → backend valida tudo, recalcula a simulação, grava o arquivo em `server/uploads/` e os dados no SQLite (`server/data/proposals.db`).
+2. **Proposta:** a partir do resultado, usuário clica em **Gerar proposta**, preenche contato + CPF/CNPJ + arquivo → frontend envia `FormData` para `POST /api/proposals` → backend valida tudo, recalcula a simulação, grava o arquivo em `server/uploads/` e os dados em `server/data/proposals.json`.
 3. **Listagem e download:** na aba **Propostas**, `GET /api/proposals` lista da mais recente para a mais antiga e o botão de arquivo aponta para `GET /api/proposals/:id/file`, baixando com o nome original.
