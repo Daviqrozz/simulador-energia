@@ -111,7 +111,7 @@ Se algo não estiver claro, você pode perguntar, ou decidir e explicar a decis�
 ## Decisões
 
 ### Decisões técnicas
-- **Persistência em SQLite (`better-sqlite3`) + uploads em disco:** optei por usar SQLite em `server/data/proposals.db` (já ignorado pelo `.gitignore`) em vez de apenas JSON, mantendo a execução zero-config com `npm run dev:server` e usando banco `:memory:` nos testes. Os arquivos enviados são salvos em `server/uploads/` com nome UUID para evitar colisões e *path traversal*, preservando o `nomeOriginal` no download.
+- **Persistência em SQLite (`better-sqlite3`) + uploads em disco:** optei por usar SQLite em `server/data/proposals.db` (já ignorado pelo `.gitignore`) em vez de apenas JSON, mantendo a execução zero-config com `npm run dev:server`. Nos testes, cada caso cria um banco SQLite numa pasta temporária, que é fechado e apagado ao final, sem tocar em `server/data`. Os arquivos enviados são salvos em `server/uploads/` com nome UUID para evitar colisões e *path traversal*, preservando o `nomeOriginal` no download.
 - **Arredondamento monetário:** todas as parcelas monetárias em `server/src/calculo.ts` são arredondadas para 2 casas decimais (`Math.round((valor + Number.EPSILON) * 100) / 100`) para evitar ruídos de ponto flutuante.
 - **Recálculo no servidor ao criar proposta:** `POST /proposals` recebe os parâmetros da simulação e recalcula o resultado no backend usando `calcularSimulacao`, garantindo que os valores salvos na proposta sejam sempre íntegros.
 - **Validação estrita na API e UX pt-BR no frontend:** a API exige tipos `number` finitos (recusando strings como `"0,87"` com `400 Bad Request`, prevenindo o incidente de produção), enquanto o frontend aceita digitação com vírgula ou ponto e converte para `number` antes de enviar o JSON.
@@ -119,7 +119,9 @@ Se algo não estiver claro, você pode perguntar, ou decidir e explicar a decis�
 - **Estilização e testes:** utilizado Tailwind CSS v3 no frontend e Vitest + Testing Library + Supertest cobrindo regras de cálculo, validadores, rotas da API e fluxos de tela.
 
 ### Onde usei IA
-- Utilizei IA como copiloto para estruturar as etapas do projeto, revisar casos de borda nas regras de cálculo e validação (CPF/CNPJ, magic bytes, regressão do incidente), acelerar a escrita dos componentes React/Tailwind e montar a suíte de testes automatizados. Todas as decisões de arquitetura e regras de negócio foram revisadas e validadas manualmente.
+- A maior parte do código foi escrita por IA, a partir do meu planejamento e com o meu aval em cada etapa. Eu defini a ordem das entregas, as decisões de arquitetura (SQLite em vez de JSON, Tailwind, versionamento por etapas com commits em português) e revisei cada mudança antes de commitar.
+- Usei a IA também para entender as regras de negócio (custo de disponibilidade, onde estava o bug do cálculo) e para analisar o incidente de produção. A análise em `RESPOSTAS.md` parte do que eu percebi no log.
+- Antes de entregar, revisei o código arquivo por arquivo para conseguir explicar e alterar cada parte.
 - Criei o arquivo `CONTEXTO.md` na raiz do workspace para manter um ambiente de desenvolvimento com IA mais ágil e consistente, servindo como base de conhecimento compartilhado entre agentes sobre a arquitetura, fluxos e convenções do projeto.
 
 ### O que faria com mais tempo
