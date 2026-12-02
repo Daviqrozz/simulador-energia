@@ -50,16 +50,16 @@ export function calcularSimulacao(dados: DadosSimulacao): ResultadoSimulacao {
   const consumoDescontavel = Math.max(0, dados.consumoKwh - disponibilidade);
 
   const valorSemDesconto = arredondarMoeda(consumoFaturado * dados.tarifa);
+  // Disponibilidade sempre cheia + desconto só no excedente.
+  // Se consumo <= disponibilidade, consumoDescontavel é 0 e o valor fica igual ao sem desconto.
   const valorComDesconto = arredondarMoeda(
     disponibilidade * dados.tarifa + consumoDescontavel * dados.tarifa * (1 - dados.desconto / 100),
   );
-  // Consumo abaixo ou igual à disponibilidade: paga a disponibilidade cheia, sem economia.
-  const valorComDescontoFinal = consumoDescontavel === 0 ? valorSemDesconto : valorComDesconto;
-  const economiaMensal = arredondarMoeda(valorSemDesconto - valorComDescontoFinal);
+  const economiaMensal = arredondarMoeda(valorSemDesconto - valorComDesconto);
 
   return {
     valorSemDesconto,
-    valorComDesconto: valorComDescontoFinal,
+    valorComDesconto,
     economiaMensal,
     economiaAnual: arredondarMoeda(economiaMensal * 12),
   };
